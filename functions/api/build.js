@@ -27,6 +27,8 @@
 //
 // TTL: 24h.
 
+import { applyClaude55, parseJsonObjectFromText } from "../_lib/claude.js";
+
 const JOB_TTL_SECONDS = 24 * 60 * 60;
 // KV flush cadence. Cloudflare's free-tier KV is hard-capped at 1000 puts/day
 // per namespace. Aggressive flushing (every 750ms / 800 chars) blew that cap
@@ -154,7 +156,17 @@ export async function onRequestOptions() {
 async function runBuild({ env, jobId, body, startedAt, writeEvent, kvState }) {
   const statusKey = `job:${jobId}:status`;
   const textKey = `job:${jobId}:text`;
-  const upstreamBody = { ...body, stream: true };
+  // claude-sonnet-5-5 compat (see _lib/claude.js): rewrites model, drops forced
+  // tool_choice (also for bodies the client persisted before this change and
+  // replays on resume), and sets thinking/effort. Build quality matters most
+  // here, so effort is "high".
+  const upstreamBody = { ...applyClaude55(body, { effort: "high" }), stream: true };
+  const hasTools = Array.isArray(body.tools) && body.tools.length > 0;
+  // With tool_choice:auto the model may emit prose around (or instead of) the
+  // tool call. Tool-input JSON is streamed live as before; text is HELD and
+  // only used if no tool input arrived (then parsed as a JSON object).
+  let toolSeen = false;
+  let heldText = "";
 
   let accumulated = "";
   let lastFlush = 0;
@@ -248,8 +260,14 @@ async function runBuild({ env, jobId, body, startedAt, writeEvent, kvState }) {
           try { evt = JSON.parse(dataStr); } catch { continue; }
           if (evt.type === "content_block_delta") {
             let chunk = "";
-            if (evt.delta?.type === "input_json_delta") chunk = evt.delta.partial_json || "";
-            else if (evt.delta?.type === "text_delta") chunk = evt.delta.text || "";
+            if (evt.delta?.type === "input_json_delta") {
+              chunk = evt.delta.partial_json || "";
+              if (chunk) toolSeen = true;
+            } else if (evt.delta?.type === "text_delta") {
+              if (hasTools) heldText += evt.delta.text || "";
+              else chunk = evt.delta.text || "";
+            }
+            // thinking_delta / signature_delta are ignored.
             if (chunk) {
               accumulated += chunk;
               pendingDelta += chunk;
@@ -284,6 +302,16 @@ async function runBuild({ env, jobId, body, startedAt, writeEvent, kvState }) {
         accumulated.length - lastFlushedLen >= FLUSH_CHARS
       ) {
         await flushKV(false);
+      }
+    }
+    // No tool input at all: the model answered in text. Recover a JSON object
+    // from it and emit it exactly like tool input so the client is unchanged.
+    if (hasTools && !toolSeen && heldText.trim()) {
+      const obj = parseJsonObjectFromText(heldText);
+      if (obj) {
+        const recovered = JSON.stringify(obj);
+        accumulated += recovered;
+        writeEvent({ type: "delta", text: recovered });
       }
     }
     await flushKV(true);

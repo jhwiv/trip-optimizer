@@ -22,6 +22,8 @@
 // flows through to the build prompt as SOURCE OF TRUTH — extraction is
 // only here to satisfy the form's structural requirements.
 
+import { applyClaude55, pickToolBlock, CLAUDE_MODEL } from "../_lib/claude.js";
+
 const EXTRACT_TOOL = {
   name: "submit_trip_extract",
   description:
@@ -230,8 +232,8 @@ EXTRACTION RULES — STRICT:
 
 DO NOT emit any prose. Only call the tool.`;
 
-  const upstreamBody = {
-    model: "claude-sonnet-4-5",
+  const upstreamBody = applyClaude55({
+    model: CLAUDE_MODEL,
     max_tokens: 2000,
     system,
     messages: [
@@ -241,8 +243,8 @@ DO NOT emit any prose. Only call the tool.`;
       },
     ],
     tools: [EXTRACT_TOOL],
-    tool_choice: { type: "tool", name: "submit_trip_extract" },
-  };
+    tool_choice: { type: "auto" },
+  });
 
   let upstream;
   try {
@@ -281,9 +283,7 @@ DO NOT emit any prose. Only call the tool.`;
 
   // Pluck the tool_use block. Anthropic returns content[] with mixed types;
   // we want the one whose type === "tool_use" and name matches.
-  const block = Array.isArray(payload?.content)
-    ? payload.content.find((c) => c?.type === "tool_use" && c?.name === EXTRACT_TOOL.name)
-    : null;
+  const block = pickToolBlock(payload, EXTRACT_TOOL.name);
 
   if (!block || !block.input || typeof block.input !== "object") {
     return json(

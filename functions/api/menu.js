@@ -18,6 +18,8 @@
 //   422 { error: { message } }   — model returned no usable menu
 //   500 / 502 — standard upstream errors
 
+import { applyClaude55, pickToolBlock, CLAUDE_MODEL } from "../_lib/claude.js";
+
 const NAME_MAX = 200;
 const LOCATION_MAX = 200;
 
@@ -172,14 +174,14 @@ RULES:
 
   const userMessage = `Provide a menu for "${name}"${location ? ` in ${location}` : ""}${cuisine ? ` (${cuisine})` : ""}.`;
 
-  const upstreamBody = {
-    model: "claude-sonnet-4-5",
+  const upstreamBody = applyClaude55({
+    model: CLAUDE_MODEL,
     max_tokens: 2000,
     system,
     messages: [{ role: "user", content: userMessage }],
     tools: [MENU_TOOL],
-    tool_choice: { type: "tool", name: "submit_restaurant_menu" },
-  };
+    tool_choice: { type: "auto" },
+  });
 
   let upstream;
   try {
@@ -208,9 +210,7 @@ RULES:
     return json({ error: { message: "Upstream returned non-JSON" } }, 502);
   }
 
-  const block = Array.isArray(payload?.content)
-    ? payload.content.find((c) => c?.type === "tool_use" && c?.name === MENU_TOOL.name)
-    : null;
+  const block = pickToolBlock(payload, MENU_TOOL.name);
   if (!block || !block.input || typeof block.input !== "object") {
     return json({ error: { message: "Menu tool did not return structured input" } }, 502);
   }

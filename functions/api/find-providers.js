@@ -33,6 +33,8 @@
 // Honesty (CLAUDE.md): existence/status comes from Places, NOT the model.
 // If verification can't run, the provider is UNVERIFIED, never "operational".
 
+import { applyClaude55, pickToolBlock, CLAUDE_MODEL } from "../_lib/claude.js";
+
 import { verifyOneVenue } from "./places-verify.js";
 
 const LOCATION_MAX = 200;
@@ -152,14 +154,14 @@ Call submit_providers exactly once. Emit no prose.`;
 
   const userMessage = `Location: ${location}\nProvider type: ${spec.label}`;
 
-  const upstreamBody = {
-    model: "claude-sonnet-4-5",
+  const upstreamBody = applyClaude55({
+    model: CLAUDE_MODEL,
     max_tokens: 3000,
     system,
     messages: [{ role: "user", content: userMessage }],
     tools: [tool],
-    tool_choice: { type: "tool", name: "submit_providers" },
-  };
+    tool_choice: { type: "auto" },
+  });
 
   let upstream;
   try {
@@ -188,9 +190,7 @@ Call submit_providers exactly once. Emit no prose.`;
     return json({ error: { message: "Upstream returned non-JSON" } }, 502);
   }
 
-  const block = Array.isArray(payload?.content)
-    ? payload.content.find((c) => c?.type === "tool_use" && c?.name === tool.name)
-    : null;
+  const block = pickToolBlock(payload, tool.name);
 
   if (!block || !block.input || typeof block.input !== "object") {
     return json({ error: { message: "Provider tool did not return structured input" }, raw: payload }, 502);

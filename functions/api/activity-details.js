@@ -21,6 +21,8 @@
 //                   source_note } }
 //   400 / 422 / 500 / 502 — standard error shapes
 
+import { applyClaude55, pickToolBlock, CLAUDE_MODEL } from "../_lib/claude.js";
+
 const NAME_MAX = 200;
 const LOCATION_MAX = 200;
 
@@ -126,14 +128,14 @@ RULES:
 
   const userMessage = `Provide practical visitor details for "${name}"${location ? ` in ${location}` : ""}${type ? ` (${type})` : ""}.`;
 
-  const upstreamBody = {
-    model: "claude-sonnet-4-5",
+  const upstreamBody = applyClaude55({
+    model: CLAUDE_MODEL,
     max_tokens: 2000,
     system,
     messages: [{ role: "user", content: userMessage }],
     tools: [DETAILS_TOOL],
-    tool_choice: { type: "tool", name: "submit_activity_details" },
-  };
+    tool_choice: { type: "auto" },
+  });
 
   let upstream;
   try {
@@ -162,9 +164,7 @@ RULES:
     return json({ error: { message: "Upstream returned non-JSON" } }, 502);
   }
 
-  const block = Array.isArray(payload?.content)
-    ? payload.content.find((c) => c?.type === "tool_use" && c?.name === DETAILS_TOOL.name)
-    : null;
+  const block = pickToolBlock(payload, DETAILS_TOOL.name);
   if (!block || !block.input || typeof block.input !== "object") {
     return json({ error: { message: "Details tool did not return structured input" } }, 502);
   }

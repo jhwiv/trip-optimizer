@@ -28,6 +28,8 @@
 //
 // Non-streaming, single Anthropic vision/document call. ~3–8s typical.
 
+import { applyClaude55, CLAUDE_MODEL } from "../_lib/claude.js";
+
 const MAX_BYTES = 20 * 1024 * 1024; // 20 MB
 const ALLOWED_TYPES = new Set([
   "application/pdf",
@@ -435,12 +437,12 @@ export async function onRequestPost(context) {
     ];
   }
 
-  const upstreamBody = {
-    model: "claude-sonnet-4-5",
+  const upstreamBody = applyClaude55({
+    model: CLAUDE_MODEL,
     max_tokens: 2000,
     system: EXTRACTION_SYSTEM,
     messages: [{ role: "user", content: userContent }],
-  };
+  });
 
   let upstream;
   try {

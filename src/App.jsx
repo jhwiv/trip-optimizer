@@ -6668,12 +6668,12 @@ function ReviewPanel({ plan, qc, inputs, onPlanRevised, onReviewChange, initialR
       }
 
       const body = {
-        model: "claude-sonnet-4-5",
+        model: "claude-sonnet-5-5",
         max_tokens: 8000,
         system: cachedSystem(buildReviewSystemPrompt(plan, selectedSources, inputs, liveSnippets, qc?.warnings)),
         messages: [{ role: "user", content: buildReviewUserPrompt() }],
         tools: cachedTools([REVIEW_TOOL]),
-        tool_choice: { type: "tool", name: "submit_review" },
+        tool_choice: { type: "auto" },
       };
       let toolJson = "";
       const { toolJson: finalJson } = await streamBuildJob(body, {
@@ -6815,20 +6815,20 @@ function ReviewPanel({ plan, qc, inputs, onPlanRevised, onReviewChange, initialR
     try {
       const body = applyMode === "surgical"
         ? {
-            model: "claude-sonnet-4-5",
+            model: "claude-sonnet-5-5",
             max_tokens: 8000,
             system: cachedSystem(buildRevisionSystemPromptSurgical(plan, applyFindings, inputs)),
             messages: [{ role: "user", content: buildRevisionUserPromptSurgical() }],
             tools: cachedTools([REVISION_TOOL_SURGICAL]),
-            tool_choice: { type: "tool", name: "submit_revision_patches" },
+            tool_choice: { type: "auto" },
           }
         : {
-            model: "claude-sonnet-4-5",
+            model: "claude-sonnet-5-5",
             max_tokens: 32000,
             system: cachedSystem(buildRevisionSystemPromptFull(plan, applyFindings, inputs)),
             messages: [{ role: "user", content: buildRevisionUserPromptFull() }],
             tools: cachedTools([REVISION_TOOL_FULL]),
-            tool_choice: { type: "tool", name: "submit_trip_plan" },
+            tool_choice: { type: "auto" },
           };
       let toolJson = "";
       const { toolJson: finalJson } = await streamBuildJob(body, {
@@ -7453,20 +7453,20 @@ function ChangeRequestCard({ plan, inputs, onPlanRevised, variant = "toplevel" }
 
       const body = target.mode === "surgical"
         ? {
-            model: "claude-sonnet-4-5",
+            model: "claude-sonnet-5-5",
             max_tokens: 8000,
             system: cachedSystem(buildRevisionSystemPromptSurgical(plan, [fakeFinding], inputs)),
             messages: [{ role: "user", content: buildRevisionUserPromptSurgical() }],
             tools: cachedTools([REVISION_TOOL_SURGICAL]),
-            tool_choice: { type: "tool", name: "submit_revision_patches" },
+            tool_choice: { type: "auto" },
           }
         : {
-            model: "claude-sonnet-4-5",
+            model: "claude-sonnet-5-5",
             max_tokens: 32000,
             system: cachedSystem(buildRevisionSystemPromptFull(plan, [fakeFinding], inputs)),
             messages: [{ role: "user", content: buildRevisionUserPromptFull() }],
             tools: cachedTools([REVISION_TOOL_FULL]),
-            tool_choice: { type: "tool", name: "submit_trip_plan" },
+            tool_choice: { type: "auto" },
           };
 
       let toolJson = "";
@@ -7506,12 +7506,12 @@ function ChangeRequestCard({ plan, inputs, onPlanRevised, variant = "toplevel" }
           setProgressLabel("Single-card change didn't fit \u2014 applying as a detailed revision…");
           // Build the full-replan body with the same change as a finding.
           const fullBody = {
-            model: "claude-sonnet-4-5",
+            model: "claude-sonnet-5-5",
             max_tokens: 32000,
             system: cachedSystem(buildRevisionSystemPromptFull(plan, [fakeFinding], inputs)),
             messages: [{ role: "user", content: buildRevisionUserPromptFull() }],
             tools: cachedTools([REVISION_TOOL_FULL]),
-            tool_choice: { type: "tool", name: "submit_trip_plan" },
+            tool_choice: { type: "auto" },
           };
           // Reset progress for the longer call — keep elapsedTimer running so
           // the user sees continued progress instead of a frozen UI.
@@ -16414,7 +16414,7 @@ ${userWantsSkipTheLine ? `IMPORTANT — SKIP-THE-LINE REQUESTED: For EVERY major
     // wrapper so the static rulebook stays the cached prefix (prompt caching).
     const systemBlocks = cachedSystemBlocks(staticRules, dynamicPreamble);
     const tools = cachedTools([TRIP_PLAN_TOOL]);
-    const toolChoice = { type: "tool", name: "submit_trip_plan" };
+    const toolChoice = { type: "auto" }; // claude-sonnet-5-5 rejects forced tool_choice; /api/build adds the tool-call instruction
 
     // Reconnect bookkeeping (version 2). We persist the EXACT per-chunk and
     // wrapper request bodies plus each chunk's jobId+status so a reopened page
@@ -16506,7 +16506,7 @@ ${userWantsSkipTheLine ? `IMPORTANT — SKIP-THE-LINE REQUESTED: For EVERY major
         const chunkConstraint = `\n\nCHUNK MODE — GENERATE ONLY Day ${c.startDay}–Day ${c.endDay}.\nReturn days[] containing ONLY those days (in order). Do NOT include any other day. Omit logistics/weather_window/pack/flags/planb/snobs/tonight in chunk mode (a final pass produces them). Still copy the weekday stamps from the COMPUTED DATE TABLE.\nIMPORTANT: every day in this chunk MUST set its "city" field.${cityHint}${transitionNote}\nRestaurants already used on earlier days (do NOT reuse): ${usedList}.`;
 
         const body = {
-          model: "claude-sonnet-4-5",
+          model: "claude-sonnet-5-5",
           max_tokens: chunkMaxTokens(c),
           system: systemBlocks,
           messages: [{ role: "user", content: userPromptForBuild + chunkConstraint }],
@@ -16566,7 +16566,7 @@ ${userWantsSkipTheLine ? `IMPORTANT — SKIP-THE-LINE REQUESTED: For EVERY major
       const wrapperConstraint = `\n\nASSEMBLED ITINERARY (for reference — do NOT regenerate days):\n${summaryLines.join("\n")}\n\nWRAPPER MODE — GENERATE ONLY the wrapper fields: destination, meta, cities[], logistics, weather_window, pack, cost_estimate, flags, planb (>=5 entries), snobs, tonight. Return an EMPTY days[] array. Do NOT regenerate the day-by-day itinerary — it is already built above. Base cost_estimate on the flights/hotel/dining/activities implied by the assembled itinerary above and the traveler's original request, same as you would for a single-call build.`;
 
       const wrapperBody = {
-        model: "claude-sonnet-4-5",
+        model: "claude-sonnet-5-5",
         max_tokens: 6000,
         system: systemBlocks,
         messages: [{ role: "user", content: userPromptForBuild + wrapperConstraint }],
@@ -17024,12 +17024,12 @@ ${userWantsSkipTheLine ? `IMPORTANT — SKIP-THE-LINE REQUESTED: For EVERY major
     }
 
     const body = {
-      model: "claude-sonnet-4-5",
+      model: "claude-sonnet-5-5",
       max_tokens: maxTokensForTrip,
       system: cachedSystemBlocks(staticRules, dynamicPreamble),
       messages: [{ role: "user", content: userPromptForBuild }],
       tools: cachedTools([TRIP_PLAN_TOOL]),
-      tool_choice: { type: "tool", name: "submit_trip_plan" },
+      tool_choice: { type: "auto" },
     };
     // Diagnostic — confirm the freeform boxes are actually reaching the model.
     // Open DevTools → Console before clicking Build. If the GUIDELINES / NARRATIVE
