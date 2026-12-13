@@ -436,7 +436,7 @@ export async function onRequestPost(context) {
   }
 
   const upstreamBody = {
-    model: "claude-sonnet-4-5",
+    model: "claude-sonnet-4-6",
     max_tokens: 2000,
     system: EXTRACTION_SYSTEM,
     messages: [{ role: "user", content: userContent }],

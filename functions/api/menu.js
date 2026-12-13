@@ -173,7 +173,7 @@ RULES:
   const userMessage = `Provide a menu for "${name}"${location ? ` in ${location}` : ""}${cuisine ? ` (${cuisine})` : ""}.`;
 
   const upstreamBody = {
-    model: "claude-sonnet-4-5",
+    model: "claude-sonnet-4-6",
     max_tokens: 2000,
     system,
     messages: [{ role: "user", content: userMessage }],

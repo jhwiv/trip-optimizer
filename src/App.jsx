@@ -6668,7 +6668,7 @@ function ReviewPanel({ plan, qc, inputs, onPlanRevised, onReviewChange, initialR
       }
 
       const body = {
-        model: "claude-sonnet-4-5",
+        model: "claude-sonnet-4-6",
         max_tokens: 8000,
         system: cachedSystem(buildReviewSystemPrompt(plan, selectedSources, inputs, liveSnippets, qc?.warnings)),
         messages: [{ role: "user", content: buildReviewUserPrompt() }],
@@ -6815,7 +6815,7 @@ function ReviewPanel({ plan, qc, inputs, onPlanRevised, onReviewChange, initialR
     try {
       const body = applyMode === "surgical"
         ? {
-            model: "claude-sonnet-4-5",
+            model: "claude-sonnet-4-6",
             max_tokens: 8000,
             system: cachedSystem(buildRevisionSystemPromptSurgical(plan, applyFindings, inputs)),
             messages: [{ role: "user", content: buildRevisionUserPromptSurgical() }],
@@ -6823,7 +6823,7 @@ function ReviewPanel({ plan, qc, inputs, onPlanRevised, onReviewChange, initialR
             tool_choice: { type: "tool", name: "submit_revision_patches" },
           }
         : {
-            model: "claude-sonnet-4-5",
+            model: "claude-sonnet-4-6",
             max_tokens: 32000,
             system: cachedSystem(buildRevisionSystemPromptFull(plan, applyFindings, inputs)),
             messages: [{ role: "user", content: buildRevisionUserPromptFull() }],
@@ -7453,7 +7453,7 @@ function ChangeRequestCard({ plan, inputs, onPlanRevised, variant = "toplevel" }
 
       const body = target.mode === "surgical"
         ? {
-            model: "claude-sonnet-4-5",
+            model: "claude-sonnet-4-6",
             max_tokens: 8000,
             system: cachedSystem(buildRevisionSystemPromptSurgical(plan, [fakeFinding], inputs)),
             messages: [{ role: "user", content: buildRevisionUserPromptSurgical() }],
@@ -7461,7 +7461,7 @@ function ChangeRequestCard({ plan, inputs, onPlanRevised, variant = "toplevel" }
             tool_choice: { type: "tool", name: "submit_revision_patches" },
           }
         : {
-            model: "claude-sonnet-4-5",
+            model: "claude-sonnet-4-6",
             max_tokens: 32000,
             system: cachedSystem(buildRevisionSystemPromptFull(plan, [fakeFinding], inputs)),
             messages: [{ role: "user", content: buildRevisionUserPromptFull() }],
@@ -7506,7 +7506,7 @@ function ChangeRequestCard({ plan, inputs, onPlanRevised, variant = "toplevel" }
           setProgressLabel("Single-card change didn't fit \u2014 applying as a detailed revision…");
           // Build the full-replan body with the same change as a finding.
           const fullBody = {
-            model: "claude-sonnet-4-5",
+            model: "claude-sonnet-4-6",
             max_tokens: 32000,
             system: cachedSystem(buildRevisionSystemPromptFull(plan, [fakeFinding], inputs)),
             messages: [{ role: "user", content: buildRevisionUserPromptFull() }],
@@ -16506,7 +16506,7 @@ ${userWantsSkipTheLine ? `IMPORTANT — SKIP-THE-LINE REQUESTED: For EVERY major
         const chunkConstraint = `\n\nCHUNK MODE — GENERATE ONLY Day ${c.startDay}–Day ${c.endDay}.\nReturn days[] containing ONLY those days (in order). Do NOT include any other day. Omit logistics/weather_window/pack/flags/planb/snobs/tonight in chunk mode (a final pass produces them). Still copy the weekday stamps from the COMPUTED DATE TABLE.\nIMPORTANT: every day in this chunk MUST set its "city" field.${cityHint}${transitionNote}\nRestaurants already used on earlier days (do NOT reuse): ${usedList}.`;
 
         const body = {
-          model: "claude-sonnet-4-5",
+          model: "claude-sonnet-4-6",
           max_tokens: chunkMaxTokens(c),
           system: systemBlocks,
           messages: [{ role: "user", content: userPromptForBuild + chunkConstraint }],
@@ -16566,7 +16566,7 @@ ${userWantsSkipTheLine ? `IMPORTANT — SKIP-THE-LINE REQUESTED: For EVERY major
       const wrapperConstraint = `\n\nASSEMBLED ITINERARY (for reference — do NOT regenerate days):\n${summaryLines.join("\n")}\n\nWRAPPER MODE — GENERATE ONLY the wrapper fields: destination, meta, cities[], logistics, weather_window, pack, cost_estimate, flags, planb (>=5 entries), snobs, tonight. Return an EMPTY days[] array. Do NOT regenerate the day-by-day itinerary — it is already built above. Base cost_estimate on the flights/hotel/dining/activities implied by the assembled itinerary above and the traveler's original request, same as you would for a single-call build.`;
 
       const wrapperBody = {
-        model: "claude-sonnet-4-5",
+        model: "claude-sonnet-4-6",
         max_tokens: 6000,
         system: systemBlocks,
         messages: [{ role: "user", content: userPromptForBuild + wrapperConstraint }],
@@ -17024,7 +17024,7 @@ ${userWantsSkipTheLine ? `IMPORTANT — SKIP-THE-LINE REQUESTED: For EVERY major
     }
 
     const body = {
-      model: "claude-sonnet-4-5",
+      model: "claude-sonnet-4-6",
       max_tokens: maxTokensForTrip,
       system: cachedSystemBlocks(staticRules, dynamicPreamble),
       messages: [{ role: "user", content: userPromptForBuild }],

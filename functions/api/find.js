@@ -555,7 +555,7 @@ Call submit_find_results exactly once. Emit no prose.`;
   const userMessage = userParts.join("\n\n");
 
   const upstreamBody = {
-    model: "claude-sonnet-4-5",
+    model: "claude-sonnet-4-6",
     max_tokens: 4000,
     system,
     messages: [{ role: "user", content: userMessage }],

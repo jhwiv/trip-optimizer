@@ -127,7 +127,7 @@ RULES:
   const userMessage = `Provide practical visitor details for "${name}"${location ? ` in ${location}` : ""}${type ? ` (${type})` : ""}.`;
 
   const upstreamBody = {
-    model: "claude-sonnet-4-5",
+    model: "claude-sonnet-4-6",
     max_tokens: 2000,
     system,
     messages: [{ role: "user", content: userMessage }],

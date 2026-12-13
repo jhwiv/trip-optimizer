@@ -148,7 +148,7 @@ BANNED phrases (never use): world-class, once-in-a-lifetime, breathtaking, incre
   const userMessage = userParts.join("\n\n");
 
   const upstreamBody = {
-    model: "claude-sonnet-4-5",
+    model: "claude-sonnet-4-6",
     max_tokens: 1024,
     system,
     messages: [{ role: "user", content: userMessage }],
