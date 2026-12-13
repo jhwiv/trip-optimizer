@@ -40,6 +40,8 @@
 //   - block.input parsed + validated
 //   - same Anthropic model + headers + error shape
 
+import { applyClaude55, pickToolBlock, CLAUDE_MODEL } from "../_lib/claude.js";
+
 const INTRO_TOOL = {
   name: "submit_introduction",
   description:
@@ -147,14 +149,14 @@ BANNED phrases (never use): world-class, once-in-a-lifetime, breathtaking, incre
   }
   const userMessage = userParts.join("\n\n");
 
-  const upstreamBody = {
-    model: "claude-sonnet-4-6",
+  const upstreamBody = applyClaude55({
+    model: CLAUDE_MODEL,
     max_tokens: 1024,
     system,
     messages: [{ role: "user", content: userMessage }],
     tools: [INTRO_TOOL],
-    tool_choice: { type: "tool", name: "submit_introduction" },
-  };
+    tool_choice: { type: "auto" },
+  });
 
   let upstream;
   try {
@@ -189,9 +191,7 @@ BANNED phrases (never use): world-class, once-in-a-lifetime, breathtaking, incre
     return json({ error: { message: "Upstream returned non-JSON" } }, 502);
   }
 
-  const block = Array.isArray(payload?.content)
-    ? payload.content.find((c) => c?.type === "tool_use" && c?.name === INTRO_TOOL.name)
-    : null;
+  const block = pickToolBlock(payload, INTRO_TOOL.name);
 
   if (!block || !block.input || typeof block.input !== "object") {
     return json({ error: { message: "Introduction tool did not return structured input" } }, 502);

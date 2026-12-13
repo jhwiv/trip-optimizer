@@ -56,6 +56,8 @@
 // why, contact{phone,address,website,booking_url,hours}, reservation
 // {platform,url}) are explicitly requested in the schema.
 
+import { applyClaude55, pickToolBlock, CLAUDE_MODEL } from "../_lib/claude.js";
+
 import { verifyOneVenue } from "./places-verify.js";
 
 const FIND_TOOL = {
@@ -554,14 +556,14 @@ Call submit_find_results exactly once. Emit no prose.`;
   }
   const userMessage = userParts.join("\n\n");
 
-  const upstreamBody = {
-    model: "claude-sonnet-4-6",
+  const upstreamBody = applyClaude55({
+    model: CLAUDE_MODEL,
     max_tokens: 4000,
     system,
     messages: [{ role: "user", content: userMessage }],
     tools: [FIND_TOOL],
-    tool_choice: { type: "tool", name: "submit_find_results" },
-  };
+    tool_choice: { type: "auto" },
+  });
 
   let upstream;
   try {
@@ -601,9 +603,7 @@ Call submit_find_results exactly once. Emit no prose.`;
     return json({ error: { message: "Upstream returned non-JSON" } }, 502);
   }
 
-  const block = Array.isArray(payload?.content)
-    ? payload.content.find((c) => c?.type === "tool_use" && c?.name === FIND_TOOL.name)
-    : null;
+  const block = pickToolBlock(payload, FIND_TOOL.name);
 
   if (!block || !block.input || typeof block.input !== "object") {
     return json(
