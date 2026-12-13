@@ -34,6 +34,7 @@ import { classifyMealPolicy, renderMealPolicyPromptRule, mealPolicyAllowsBreakfa
 import { buildFlightCardTitle } from "./flightCardTitle.js";
 import { shapeIntroRequest, applyGeneratedIntroduction, shouldAutoGenerateIntroduction, isPdfDownloadReady } from "./introduction.js";
 import { shouldShowWelcome, markWelcomeDismissed, detectPlatform } from "./appIntro.js";
+import { formatNightsPart, formatOriginPart } from "./tripRecapLine.js";
 import { partitionTabs, isActiveTabInOverflow, activeOverflowLabel } from "./tabStrip.js";
 import { savePdfShareFirst } from "./pdf/savePdfShareFirst.js";
 import { resolveDynamicSources } from "./citySources.js";
@@ -13453,8 +13454,8 @@ function BuildProgressScreen({
     (basics?.startDate && basics?.endDate)
       ? `${formatDateForDisplay(basics.startDate)} – ${formatDateForDisplay(basics.endDate)}`
       : formatDateForDisplay(basics?.startDate),
-    basics?.nights ? `${basics.nights} nights` : null,
-    flights?.homeAirport ? `from ${extractAirportCode(flights.homeAirport) || flights.homeAirport}` : null,
+    formatNightsPart(basics?.nights),
+    formatOriginPart(flights, extractAirportCode),
   ].filter(Boolean).join("  ·  ");
 
   // Real photo of the destination, same fetchCoverPhoto() the finished
@@ -18259,7 +18260,7 @@ ${userWantsSkipTheLine ? `IMPORTANT — SKIP-THE-LINE REQUESTED: For EVERY major
               <p style={{ fontSize: "11px", color: ACCENT, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: "500", margin: "0 0 5px" }}>Your trip</p>
               <p style={{ fontSize: "20px", fontWeight: "400", fontFamily: "var(--font-serif)", fontStyle: "italic", margin: "0 0 4px", color: "var(--color-text-primary)" }}>{basicsDestinationLabel(basics) || "Destination not set"}</p>
               <p style={{ fontSize: "12px", color: "var(--color-text-secondary)", margin: 0, lineHeight: "1.6" }}>
-                {[basics.baseArea, (basics.startDate && basics.endDate) ? `${formatDateForDisplay(basics.startDate)} – ${formatDateForDisplay(basics.endDate)}` : formatDateForDisplay(basics.startDate), basics.nights ? `${basics.nights} nights` : null, flights.homeAirport ? `from ${extractAirportCode(flights.homeAirport) || flights.homeAirport}` : null].filter(Boolean).join("  ·  ") || "Complete the form above"}
+                {[basics.baseArea, (basics.startDate && basics.endDate) ? `${formatDateForDisplay(basics.startDate)} – ${formatDateForDisplay(basics.endDate)}` : formatDateForDisplay(basics.startDate), formatNightsPart(basics.nights), formatOriginPart(flights, extractAirportCode)].filter(Boolean).join("  ·  ") || "Complete the form above"}
               </p>
               {(restaurants.length > 0 || activities.length > 0) && (
                 <div style={{ borderTop: "0.5px solid var(--color-border-tertiary)", paddingTop: "10px", marginTop: "12px" }}>
