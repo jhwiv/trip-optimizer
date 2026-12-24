@@ -4358,7 +4358,7 @@ async function saveItineraryAsPDF(filename, setStatus, { data, inputs, providers
     // (ground before landing) reported on the Amsterdam→Bruges plan.
     //
     // This block must NOT strand an existing/legacy plan: those built before
-    // the PR #133 timezone fix can still carry the old bad arrival times, so
+    // the PR 133 timezone fix can still carry the old bad arrival times, so
     // callers exporting a previously-built plan pass
     // skipValidationForExistingPlans:true — the gate then only warns instead of
     // throwing "Could not save PDF". See arrivalOrderExportError().
@@ -13398,7 +13398,7 @@ function BuildCancelButton({ onCancel }) {
 // photo fetch resolves, and stays as the fallback if the fetch fails or the
 // destination is too obscure for a match. Same navy→teal palette as the
 // compass logomark, so this reads as the same brand as everything else.
-const BUILD_HERO_GRADIENT = "linear-gradient(150deg, #0d1826 0%, #152238 38%, #1f4a4a 72%, #2f6f68 100%)";
+const BUILD_HERO_GRADIENT = "var(--build-hero-gradient)";
 
 // Frosted-glass treatment for text sitting directly on the photo — same
 // rgba+blur language AppIntroOverlay uses for its "Add to Home Screen" card,
@@ -13421,7 +13421,7 @@ const BUILD_HERO_GLASS = {
 // card div (rather than editing the shared components) makes the same
 // tokens resolve to the hero's white-on-dark palette for this subtree only.
 const HERO_CARD_VARS = {
-  "--color-text-primary": "#fff",
+  "--color-text-primary": "var(--color-white)",
   "--color-text-secondary": "rgba(255,255,255,0.72)",
   "--color-text-tertiary": "rgba(255,255,255,0.45)",
   "--color-border-secondary": "rgba(255,255,255,0.28)",
@@ -13525,7 +13525,7 @@ function BuildProgressScreen({
                       fontFamily: "var(--font-serif)",
                       fontStyle: "italic",
                       lineHeight: 1.2,
-                      color: i === 0 ? "#fff" : "rgba(255,255,255,0.82)",
+                      color: i === 0 ? "var(--color-white)" : "rgba(255,255,255,0.82)",
                       opacity: 0,
                       animation: `hero-dest-in 0.5s ease ${(i * 0.12).toFixed(2)}s forwards`,
                     }}
@@ -13536,14 +13536,14 @@ function BuildProgressScreen({
               ))}
             </div>
           ) : (
-            <p style={{ fontSize: vp.isMobile ? "28px" : "34px", fontWeight: 400, fontFamily: "var(--font-serif)", fontStyle: "italic", margin: "0 0 2rem", lineHeight: 1.2, textAlign: "center", color: "#fff" }}>
+            <p style={{ fontSize: vp.isMobile ? "28px" : "34px", fontWeight: 400, fontFamily: "var(--font-serif)", fontStyle: "italic", margin: "0 0 2rem", lineHeight: 1.2, textAlign: "center", color: "var(--color-white)" }}>
               {destination || "Your trip"}
             </p>
           )}
 
           {isDone ? (
             <div style={{ ...BUILD_HERO_GLASS, ...HERO_CARD_VARS, maxWidth: "460px", width: "100%", margin: "0 auto", textAlign: "center" }}>
-              <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: "var(--color-success)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px", margin: "0 auto 14px" }}>✓</div>
+              <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: "var(--color-success)", color: "var(--color-white)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px", margin: "0 auto 14px" }}>✓</div>
               <p style={{ fontSize: "16px", fontWeight: 600, margin: "0 0 6px", color: "var(--color-text-primary)" }}>Your itinerary is ready</p>
               <p style={{ fontSize: "12px", color: "var(--color-text-secondary)", margin: "0 0 18px" }}>
                 {destination ? `${destination} is all planned out.` : "All planned out."}
@@ -13580,10 +13580,10 @@ function BuildProgressScreen({
                 const stillActive = isLast && !isDone;
                 return (
                   <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: "9px", padding: "4px 0", opacity: stillActive ? 1 : 0.6 }}>
-                    <span style={{ flexShrink: 0, width: "16px", height: "16px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "9px", background: stillActive ? "rgba(255,255,255,0.18)" : "var(--color-success)", color: "#fff", marginTop: "1px" }}>
+                    <span style={{ flexShrink: 0, width: "16px", height: "16px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "9px", background: stillActive ? "rgba(255,255,255,0.18)" : "var(--color-success)", color: "var(--color-white)", marginTop: "1px" }}>
                       {stillActive ? "…" : "✓"}
                     </span>
-                    <span style={{ fontSize: "13px", lineHeight: 1.45, color: "#fff" }}>{text}</span>
+                    <span style={{ fontSize: "13px", lineHeight: 1.45, color: "var(--color-white)" }}>{text}</span>
                   </div>
                 );
               })}
@@ -13601,7 +13601,7 @@ function BuildProgressScreen({
           {(destination || tripLine) && (
             <div style={{ ...BUILD_HERO_GLASS, maxWidth: "460px", width: "100%", margin: "1.25rem auto 0" }}>
               <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.65)", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: "500", margin: "0 0 5px" }}>Your trip</p>
-              <p style={{ fontSize: "18px", fontWeight: "400", fontFamily: "var(--font-serif)", fontStyle: "italic", margin: "0 0 4px", color: "#fff" }}>{destination || "Destination not set"}</p>
+              <p style={{ fontSize: "18px", fontWeight: "400", fontFamily: "var(--font-serif)", fontStyle: "italic", margin: "0 0 4px", color: "var(--color-white)" }}>{destination || "Destination not set"}</p>
               {tripLine && (
                 <p style={{ fontSize: "12px", color: "rgba(255,255,255,0.75)", margin: 0, lineHeight: "1.6" }}>{tripLine}</p>
               )}

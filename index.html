@@ -63,6 +63,11 @@
            stay white in both themes. Deliberately NOT overridden in the dark
            block below. */
         --color-white: #ffffff;
+        /* Theme-independent build-hero backdrop — navy→teal, matching the
+           compass logomark. Lives here so App.jsx can reference a token
+           instead of baking the four gradient stops as hex literals.
+           Deliberately NOT overridden in the dark block below. */
+        --build-hero-gradient: linear-gradient(150deg, #0d1826 0%, #152238 38%, #1f4a4a 72%, #2f6f68 100%);
 
         /* Semantic states */
         --color-warning: #874a14;
